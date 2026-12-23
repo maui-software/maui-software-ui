@@ -1,4 +1,4 @@
-#  pages/welcome.py
+# pages/welcome.py
 import dash
 from dash import html, dcc, callback, Input, Output
 import dash_mantine_components as dmc
@@ -6,187 +6,104 @@ import pandas as pd
 
 dash.register_page(__name__, path="/", name="Welcome")
 
-layout = dmc.Container([
-    dmc.Center(
-        p="md",
+def feature_card(title: str, text: str):
+    return dmc.Card(
+        withBorder=True,
+        shadow="md",
+        radius="md",
+        maw=300,  # mais estreito
+        style={
+            "display": "flex",
+            "flexDirection": "column",
+            "height": "100%",       # ocupa a altura da coluna (sem altura fixa)
+            "marginInline": "auto", # centraliza o card dentro da coluna
+        },
         children=[
-            dmc.Image(
-                radius="md",
-                h=250,
-                w="auto",
-                fit="contain",
-                src="/assets/logo.png",
+            dmc.Stack(
+                [
+                    dmc.Text(title, fw=600, ta="center"),
+                    dmc.Text(text, size="sm", c="dimmed", ta="center"),
+                ],
+                align="center",
+                justify="center",
+                gap="sm",
             )
         ],
-    ),
+    )
 
-    html.Div(id="dataset-info-welcome"),
+layout = dmc.Container(
+    [
+        dmc.Center(
+            p="md",
+            children=[
+                dmc.Image(
+                    radius="md",
+                    h=250,
+                    w="auto",
+                    fit="contain",
+                    src="/assets/logo.png",
+                )
+            ],
+        ),
 
-    dmc.Grid([
-        dmc.GridCol([
-            dmc.Card(
-                children=[
-                    dmc.CardSection(
-                        dmc.Image(
-                            src="/assets/load_data.png",
-                            h=160,
-                            alt="Norway",
-                        )
-                    ),
-                    dmc.Group(
-                        [
-                            dmc.Text("Dataset Load", fw=500),
-                        ],
-                        justify="space-between",
-                        mt="md",
-                        mb="xs",
-                    ),
-                    dmc.Text(
-                        "With Maui you cans easly load your dataset according to its file name format",
-                        size="sm",
-                        c="dimmed",
-                    ),
-                    
-                ],
-                withBorder=True,
-                shadow="md",
-                radius="md",
-                w=350,
-            )
-        ], span=4),
-        dmc.GridCol([
-            dmc.Card(
-                children=[
-                    dmc.CardSection(
-                        dmc.Image(
-                            src="/assets/load_data.png",
-                            h=160,
-                            alt="Norway",
-                        )
-                    ),
-                    dmc.Group(
-                        [
-                            dmc.Text("Calculate Acoustic Indices", fw=500),
-                        ],
-                        justify="space-between",
-                        mt="md",
-                        mb="xs",
-                    ),
-                    dmc.Text(
-                        "With Maui you cans easly load your dataset according to its file name format",
-                        size="sm",
-                        c="dimmed",
-                    ),
-                    
-                ],
-                withBorder=True,
-                shadow="md",
-                radius="md",
-                w=350,
-            )
-        ], span=4),
+        html.Div(id="dataset-info-welcome"),
 
-        dmc.GridCol([
-            dmc.Card(
-                children=[
-                    dmc.CardSection(
-                        dmc.Image(
-                            src="/assets/load_data.png",
-                            h=160,
-                            alt="Norway",
-                        )
+        # Grid com duas linhas: 3 cards na primeira, 2 na segunda.
+        # Nada de offset: justify="center" centraliza a segunda linha.
+        dmc.Grid(
+            [
+                dmc.GridCol(
+                    feature_card(
+                        "Dataset Load",
+                        "With Maui you can easily load your dataset according to its file name format",
                     ),
-                    dmc.Group(
-                        [
-                            dmc.Text("Explore your Data", fw=500),
-                        ],
-                        justify="space-between",
-                        mt="md",
-                        mb="xs",
+                    span=4,
+                    style={"display": "flex"},
+                ),
+                dmc.GridCol(
+                    feature_card(
+                        "Calculate Acoustic Indices",
+                        "Choose, among the available options, which acoustic indices you want to compute for the dataset",
                     ),
-                    dmc.Text(
-                        "With Maui you cans easly load your dataset according to its file name format",
-                        size="sm",
-                        c="dimmed",
+                    span=4,
+                    style={"display": "flex"},
+                ),
+                dmc.GridCol(
+                    feature_card(
+                        "Explore your Data",
+                        "Quickly perform an exploratory analysis and discover insights about your dataset",
                     ),
-                    
-                ],
-                withBorder=True,
-                shadow="md",
-                radius="md",
-                w=350,
-            )
-        ], span=4),
+                    span=4,
+                    style={"display": "flex"},
+                ),
 
-        dmc.GridCol([], span=2),
-
-        dmc.GridCol([
-            dmc.Card(
-                children=[
-                    dmc.CardSection(
-                        dmc.Image(
-                            src="/assets/load_data.png",
-                            h=160,
-                            alt="Norway",
-                        )
+                # Segunda linha centralizada automaticamente
+                dmc.GridCol(
+                    feature_card(
+                        "Visualize Spectrograms",
+                        "Create spectrograms and false-color spectrograms using the files from your dataset",
                     ),
-                    dmc.Group(
-                        [
-                            dmc.Text("Visualize Spectrograms", fw=500),
-                        ],
-                        justify="space-between",
-                        mt="md",
-                        mb="xs",
+                    span=4,
+                    style={"display": "flex"},
+                ),
+                dmc.GridCol(
+                    feature_card(
+                        "Generate Advanced Visualizations",
+                        "Produce publication-ready visualizations to understand your data distribution and extract the most information",
                     ),
-                    dmc.Text(
-                        "With Maui you cans easly load your dataset according to its file name format",
-                        size="sm",
-                        c="dimmed",
-                    ),
-                    
-                ],
-                withBorder=True,
-                shadow="md",
-                radius="md",
-                w=350,
-            )
-        ], span=4),
-
-        dmc.GridCol([
-            dmc.Card(
-                children=[
-                    dmc.CardSection(
-                        dmc.Image(
-                            src="/assets/load_data.png",
-                            h=160,
-                            alt="Norway",
-                        )
-                    ),
-                    dmc.Group(
-                        [
-                            dmc.Text("Generate Advanced Visualizations", fw=500),
-                        ],
-                        justify="space-between",
-                        mt="md",
-                        mb="xs",
-                    ),
-                    dmc.Text(
-                        "With Maui you cans easly load your dataset according to its file name format",
-                        size="sm",
-                        c="dimmed",
-                    ),
-                    
-                ],
-                withBorder=True,
-                shadow="md",
-                radius="md",
-                w=350,
-            )
-        ], span=4),
-        dmc.GridCol([], span=2),
-    ], justify="center"),
-
-], size="xl", p=40)
+                    span=4,
+                    style={"display": "flex"},
+                ),
+            ],
+            justify="center",   # centraliza colunas em cada linha (inclui a segunda linha)
+            align="stretch",    # iguala a altura das colunas na mesma linha
+            style={"marginInline": "auto", "maxWidth": "1100px"},
+        ),
+    ],
+    size="xl",
+    p=40,
+    style={"maxWidth": "1200px", "marginInline": "auto"},
+)
 
 
 @callback(

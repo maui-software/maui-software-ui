@@ -227,34 +227,33 @@ def populate_column_choices_fcs(df_json_original, df_json_seg, df_json_idx):
         df_json = df_json_seg
 
     if not df_json:
-        return [], None
+        return [], None, [], None, [],[], []
 
     df_json_parse = json.loads(df_json)
-    df_json = pd.read_csv(df_json_parse['data_path'])
-    #df_json = io_utils.load_df_complex_parquet(df_json_parse['data_path'])
-
-
-
-    if isinstance(df_json_idx, str):
-        try:
-            df_json_idx_parse = json.loads(df_json_idx)
-            df_json_idx = pd.read_csv(df_json_idx_parse['data_path'])
-            #df_json_idx = io_utils.load_df_complex_parquet(df_json_idx_parse['data_path'])
-        except Exception as e:
-            return [], None
-
-
+    #df_json = pd.read_csv(df_json_parse['data_path'])
+    df_json = io_utils.load_df_complex_parquet(df_json_parse['data_path'])
 
     cols = list(df_json.columns)
-    cols_df_idx = df_json_idx.columns
-    cols_idx = list(set(cols_df_idx) - set(cols))
-
-
     options = [{"label": col, "value": col} for col in cols]
     default_value_file_path = "file_path" if "file_path" in cols else (cols[0] if cols else None)
     default_value_timestamp = "timestamp_init" if "timestamp_init" in cols else (cols[0] if cols else None)
 
-    options_idx = [{"label": col, "value": col} for col in cols_idx]
+    options_idx = []
+    if df_json_idx:
+        if isinstance(df_json_idx, str):
+            try:
+                df_json_idx_parse = json.loads(df_json_idx)
+                #df_json_idx = pd.read_csv(df_json_idx_parse['data_path'])
+                df_json_idx = io_utils.load_df_complex_parquet(df_json_idx_parse['data_path'])
+
+                cols_df_idx = df_json_idx.columns
+                cols_idx = list(set(cols_df_idx) - set(cols))
+
+                options_idx = [{"label": col, "value": col} for col in cols_idx]
+            except Exception as e:
+                return [], None, [], None, [],[], []
+
+    print(options)    
 
 
     return options, default_value_file_path, options, default_value_timestamp, options_idx, options_idx, options_idx
@@ -275,8 +274,8 @@ def _show_input_data_table(df_json_original, df_json_seg):
         return dash.no_update
 
     df_json_parse = json.loads(df_json)
-    df = pd.read_csv(df_json_parse['data_path'])
-    #df = io_utils.load_df_complex_parquet(df_json_parse['data_path'])
+    #df = pd.read_csv(df_json_parse['data_path'])
+    df = io_utils.load_df_complex_parquet(df_json_parse['data_path'])
 
     return dmc.Stack([
 
@@ -324,8 +323,13 @@ def _show_spectrogram(n_clicks_list, file_path_col, df_json_original, df_json_se
     idx = trigger["index"]
 
     df_json_parse = json.loads(df_json)
-    df = pd.read_csv(df_json_parse['data_path'])
-    #df = io_utils.load_df_complex_parquet(df_json_parse['data_path'])
+    #df = pd.read_csv(df_json_parse['data_path'])
+    df = io_utils.load_df_complex_parquet(df_json_parse['data_path'])
+
+    print(df)
+    print(file_path_col)
+    print(idx)
+    print(df.iloc[idx][file_path_col])
     file_path = df.iloc[idx][file_path_col]
 
     noverlap = None if noverlap == "" else int(noverlap)
@@ -476,8 +480,8 @@ def _show_fc_spectrogram(n_clicks, df_json, r_index, g_index, b_index, datetime_
         return dash.no_update, dash.no_update
 
     df_json_parse = json.loads(df_json)
-    df = pd.read_csv(df_json_parse['data_path'])
-    #df = io_utils.load_df_complex_parquet(df_json_parse['data_path'])
+    #df = pd.read_csv(df_json_parse['data_path'])
+    df = io_utils.load_df_complex_parquet(df_json_parse['data_path'])
 
 
 
@@ -494,17 +498,6 @@ def _show_fc_spectrogram(n_clicks, df_json, r_index, g_index, b_index, datetime_
 
     df[datetime_col] = pd.to_datetime(df[datetime_col], unit=timestamp_unit)
 
-    print(datetime_col, r_index, g_index, b_index, unit)
-
-    print(df[datetime_col])
-    print(df[r_index])
-    print("df.loc[0, r_index]:",  type(df.loc[0, r_index]))
-    print("df.loc[0, r_index][0]:",  type(df.loc[0, r_index][0]))
-    print(df[g_index])
-    print(type(df.loc[0, g_index]))
-
-    print(df[b_index])
-    print(type(df.loc[0, b_index]))
 
 
     try:
