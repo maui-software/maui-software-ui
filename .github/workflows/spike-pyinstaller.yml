@@ -1,0 +1,59 @@
+name: Spike PyInstaller + dask.distributed (EXE-07)
+
+# Throwaway spike for maui-software review/12-plano.md task R.1.
+# Builds the spike app with PyInstaller on Linux, Windows and macOS and runs
+# the 7 robustness checks against the onedir and onefile bundles, plus a build
+# without freeze_support (PAR-06). Reports are uploaded as artifacts.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["spike/pyinstaller-distributed"]
+
+permissions:
+  contents: read
+
+jobs:
+  spike:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: spike/pyinstaller_distributed
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install "distributed>=2026.1" scikit-maad soundfile psutil pyinstaller
+      - name: Build onedir and onefile
+        run: |
+          pyinstaller -y --log-level WARN --onedir --name spike_app spike_app.py
+          pyinstaller -y --log-level WARN --onefile --name spike_app_onefile spike_app.py
+          du -sh dist/* || true
+      - name: Checks (unfrozen baseline)
+        continue-on-error: true
+        run: python run_checks.py python spike_app.py | tee report-unfrozen.json
+      - name: Checks (onedir)
+        continue-on-error: true
+        run: |
+          exe=dist/spike_app/spike_app; [[ -f "$exe.exe" ]] && exe="$exe.exe"
+          python run_checks.py "$exe" | tee report-onedir.json
+      - name: Checks (onefile)
+        continue-on-error: true
+        run: |
+          exe=dist/spike_app_onefile; [[ -f "$exe.exe" ]] && exe="$exe.exe"
+          python run_checks.py "$exe" | tee report-onefile.json
+      - name: Checks (onedir without freeze_support, expected to fail)
+        continue-on-error: true
+        run: |
+          exe=dist/spike_app/spike_app; [[ -f "$exe.exe" ]] && exe="$exe.exe"
+          SPIKE_NO_FREEZE_SUPPORT=1 python run_checks.py "$exe" | tee report-no-freeze-support.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: spike-reports-${{ matrix.os }}
+          path: spike/pyinstaller_distributed/report-*.json
