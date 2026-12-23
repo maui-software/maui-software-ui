@@ -19,6 +19,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash
@@ -52,7 +53,7 @@ jobs:
         continue-on-error: true
         run: |
           exe=dist/spike_app/spike_app; [[ -f "$exe.exe" ]] && exe="$exe.exe"
-          SPIKE_NO_FREEZE_SUPPORT=1 python run_checks.py "$exe" | tee report-no-freeze-support.json
+          SPIKE_NO_FREEZE_SUPPORT=1 SPIKE_TIMEOUT=120 python run_checks.py "$exe" | tee report-no-freeze-support.json
       - uses: actions/upload-artifact@v7
         with:
           name: spike-reports-${{ matrix.os }}

@@ -19,33 +19,62 @@ import time
 
 import psutil
 
-TIMEOUT_S = 600
+# Per run; the no-freeze_support case can hang, so the workflow lowers it.
+TIMEOUT_S = int(os.environ.get("SPIKE_TIMEOUT", "300"))
+
+
+class Result:  # pylint: disable=too-few-public-methods
+    """Outcome of one app run."""
+
+    def __init__(self, stdout, stderr, returncode, timed_out, instances, elapsed):
+        self.stdout, self.stderr, self.returncode = stdout, stderr, returncode
+        self.timed_out, self.instances, self.elapsed = timed_out, instances, elapsed
+
+
+def _kill_tree(pid):
+    try:
+        root = psutil.Process(pid)
+        procs = root.children(recursive=True) + [root]
+    except psutil.NoSuchProcess:
+        return
+    for proc in procs:
+        try:
+            proc.kill()
+        except psutil.NoSuchProcess:
+            pass
+    psutil.wait_procs(procs, timeout=10)
 
 
 def _run(cmd, mode, workdir):
+    """Run the app once; on timeout, count its instances and kill the whole tree."""
     env = dict(os.environ, SPIKE_WORKDIR=workdir)
     t0 = time.perf_counter()
-    proc = subprocess.run(
-        [*cmd, mode, workdir],
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=TIMEOUT_S,
-        check=False,
-    )
-    return proc, round(time.perf_counter() - t0, 1)
+    with subprocess.Popen(
+        [*cmd, mode, workdir], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    ) as proc:
+        timed_out = False
+        try:
+            stdout, stderr = proc.communicate(timeout=TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            _kill_tree(proc.pid)
+            stdout, stderr = proc.communicate()
+    # Each process that reached the app's main() left a marker (see spike_app.py).
+    instances = len([f for f in os.listdir(workdir) if f.startswith("main_started_")])
+    return Result(stdout, stderr, proc.returncode, timed_out, instances, round(time.perf_counter() - t0, 1))
 
 
 def check_orphans(cmd):
     """Check 6: kill the app hard; its workers must not outlive it."""
     with tempfile.TemporaryDirectory() as workdir:
-        proc, _ = _run(cmd, "orphan", workdir)
+        res = _run(cmd, "orphan", workdir)
         pids_file = os.path.join(workdir, "pids.json")
         if not os.path.exists(pids_file):
             return {
                 "check6_workers_die_with_parent": False,
-                "check6_error": "the app died before starting its workers",
-                "check6_stderr_tail": proc.stderr[-1500:],
+                "check6_error": "the app hung" if res.timed_out else "the app died before starting its workers",
+                "check6_app_instances": res.instances,
+                "check6_stderr_tail": res.stderr[-1500:],
             }
         with open(pids_file, encoding="utf-8") as fh:
             pids = json.load(fh)
@@ -69,16 +98,20 @@ def main():
     """Entry point."""
     cmd = sys.argv[1:]
     with tempfile.TemporaryDirectory() as workdir:
-        proc, elapsed = _run(cmd, "checks", workdir)
-    last = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else "{}"
+        res = _run(cmd, "checks", workdir)
+    last = res.stdout.strip().splitlines()[-1] if res.stdout.strip() else "{}"
     try:
         report = json.loads(last)
     except json.JSONDecodeError:
         report = {}
-    report["returncode"] = proc.returncode
-    report["checks_total_s"] = elapsed
-    if proc.returncode != 0 or not report:
-        report["stderr_tail"] = proc.stderr[-3000:]
+    if res.timed_out:
+        report["check1_all_tasks"] = False
+        report["hung_after_s"] = TIMEOUT_S
+    report["app_instances"] = res.instances
+    report["returncode"] = res.returncode
+    report["checks_total_s"] = res.elapsed
+    if res.returncode != 0 or not report:
+        report["stderr_tail"] = res.stderr[-3000:]
     report.update(check_orphans(cmd))
     print(json.dumps(report, indent=2))
     keys = [k for k in report if k.startswith("check") and isinstance(report[k], bool)]
