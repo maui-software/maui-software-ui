@@ -30,13 +30,13 @@ VISUALIZACOES = {
         ],
         "description": "Creates heatmaps to visualize relationships between categorical variables"
     },
-    "Histogram (histogram_analysis)": {
-        "func": eda.histogram_analysis,
+    "Stacked bar (stacked_bar_analysis)": {
+        "func": eda.stacked_bar_analysis,
         "params": [
             {"name": "x_axis", "type": "column", "label": "X Axis (categorical)", "required": True},
             {"name": "category_column", "type": "column", "label": "Group by Category", "required": True}
         ],
-        "description": "Histograms of data distribution grouped by category"
+        "description": "Stacked bars of data distribution grouped by category"
     },
     "Duration Boxplot (duration_analysis)": {
         "func": eda.duration_analysis,
@@ -77,7 +77,7 @@ def validate_data_for_visualization(df, viz_type, params_map):
         if missing_cols:
             return False, f"Columns not found in dataset: {', '.join(missing_cols)}"
     
-    elif viz_type in ["Heatmap (heatmap_analysis)", "Histogram (histogram_analysis)"]:
+    elif viz_type in ["Heatmap (heatmap_analysis)", "Stacked bar (stacked_bar_analysis)"]:
         required_cols = ["x_axis", "y_axis"] if "Heatmap" in viz_type else ["x_axis", "category_column"]
         for col_param in required_cols:
             col_name = params_map.get(col_param)
@@ -303,7 +303,7 @@ def generate_viz(n_clicks, df_json, viz_type, values, ids):
             scale = params_map.get("color_continuous_scale", "Viridis") or "Viridis"
             _, fig = func(df, x_axis, y_axis, color_continuous_scale=scale, show_plot=False)
             
-        elif viz_type == "Histogram (histogram_analysis)":
+        elif viz_type == "Stacked bar (stacked_bar_analysis)":
             x_axis = params_map.get("x_axis")
             cat_col = params_map.get("category_column")
             fig = func(df, x_axis, cat_col, show_plot=False)

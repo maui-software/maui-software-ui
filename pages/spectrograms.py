@@ -66,7 +66,7 @@ layout = dmc.Container([
                                     dmc.Select(
                                         label="Mode",
                                         id="spectrogram-mode",
-                                        data=[{"value": m, "label": m} for m in ["psd", "mean", "complex"]],
+                                        data=[{"value": m, "label": m} for m in ["psd", "amplitude", "complex"]],
                                         value="psd"
                                     ),
                                     dmc.Select(
