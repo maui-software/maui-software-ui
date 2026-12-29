@@ -35,7 +35,7 @@ Update this section whenever an entry changes the picture.
 
 | Area                                                           | AI use so far                                                                                                      | Tools                          | Human oversight                                             |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ----------------------------------------------------------- |
-| App code, pages and README (first version, 2025-08)            | to be confirmed (see Open items)                                                                                   | to be confirmed                | Written and committed by the maintainer                     |
+| App code, pages and README (first version, 2025-08)            | **Written by hand**, without generative AI (maintainer's statement, 2026-12-29)                                    | —                              | Written and committed by the maintainer                     |
 | Compatibility with maui-software 0.2.8 (#2)                    | AI-written changes to `app.py`, two pages, the dependencies and `.gitignore`; AI-written tests, CI and this record | Claude Opus 5.5 in Claude Code | Planned by the maintainer (task U0.1 of the library's plan) |
 | PyInstaller prototype (branch `spike/pyinstaller-distributed`) | AI-written on 2026-12-23; not merged. Recorded in the library's `AI_USAGE.md` (R.1)                                | Claude Opus 5.5 in Claude Code | Requested by the maintainer                                 |
 
@@ -76,10 +76,11 @@ Newest first. One entry per merged pull request. Its first line names the PR as
 
 - 6 commits on `main` (2025-08-19), all by the maintainer. No commit carries an
   AI `Co-Authored-By` trailer.
-- Whether generative AI was used to write the first version of the app, its
-  pages or its README is **to be confirmed** by the maintainer.
+- **Maintainer's statement (2026-12-29):** no generative AI was used before this
+  record: the first version of the app, its pages and its README were written by
+  hand.
 
 ## Open items (to be confirmed by the maintainer)
 
-- AI use, if any, in the first version of the app (`b521f2d`, 2025-08-19) and in
-  the README (`f64f101`, `73daf6c`, `29aebc6`): tools, models, parts and extent.
+None. (AI use before this record was answered on 2026-12-29: see the history
+entry.)
