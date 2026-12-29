@@ -1,3 +1,4 @@
+import multiprocessing
 import os
 import sys
 import threading
@@ -370,10 +371,14 @@ def main():
         serve(app.server, host='127.0.0.1', port=8050, threads=4)
     except ImportError:
         print("Waitress não encontrado, usando servidor de desenvolvimento")
-        app.run_server(host='127.0.0.1', port=8050, debug=False)
+        app.run(host='127.0.0.1', port=8050, debug=False)
 
 
 if __name__ == "__main__":
+    # First line: in a frozen executable, each worker process started with
+    # spawn runs this file again; freeze_support makes it run the worker
+    # instead of a second copy of the app (PAR-06).
+    multiprocessing.freeze_support()
     if getattr(sys, 'frozen', False):
         main()
     else:

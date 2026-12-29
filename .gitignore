@@ -6,6 +6,17 @@ __pycache__/
 # C extensions
 *.so
 
+# Local tests
+tests-local/
+
+# Outputs written by the app in the working directory (UI-12)
+outputs/
+output_demo/
+output_demonstration/
+output_leec/
+temp_dir_ac/
+datasets/
+
 # Distribution / packaging
 .Python
 build/
